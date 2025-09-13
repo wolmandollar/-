@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>용재 칭찬 스티커 보드</title>
+  <style>
+    :root{
+      /* 색상 테마 (원하시면 Adobe Color 값으로 교체하세요) */
+      --bg:#101827; --panel:#0b1220; --fg:#e6edf3; --muted:#9fb0c3; --accent:#7dd3fc;
+      --good:#34d399; --warn:#f59e0b; --danger:#ef4444;
+      --card:#111827;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; background:linear-gradient(135deg,var(--bg),#0a1020 60%, #0b132b);
+      color:var(--fg); font-family:system-ui,-apple-system,Segoe UI,Roboto,'Noto Sans KR',sans-serif;
+      display:flex; flex-direction:column; align-items:center; gap:16px; padding:20px;
+    }
+    header{width:100%; max-width:1000px; display:flex; flex-wrap:wrap; align-items:center; gap:12px; justify-content:space-between}
+    .title{font-weight:800; letter-spacing:.2px; display:flex; align-items:center; gap:10px}
+    .title-badge{padding:6px 10px; border-radius:999px; background:rgba(125,211,252,.12); color:var(--accent); font-weight:700; font-size:12px}
+    .panel{
+      width:100%; max-width:1000px; background:rgba(255,255,255,.04);
+      border:1px solid rgba(255,255,255,.08); border-radius:16px; padding:14px;
+      display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between
+    }
+    .tools{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+    .sticker-btn{
+      font-size:20px; padding:8px 12px; border-radius:12px; border:1px solid rgba(255,255,255,.1);
+      background:var(--panel); color:var(--fg); cursor:pointer; transition:.15s transform, .15s box-shadow;
+    }
+    .sticker-btn:hover{transform:translateY(-1px)}
+    .sticker-btn.active{outline:2px solid var(--accent); box-shadow:0 0 0 4px rgba(125,211,252,.15)}
+    .counts{display:flex; gap:10px; flex-wrap:wrap; align-items:center; color:var(--muted); font-size:14px}
+    .counts .chip{background:rgba(255,255,255,.06); padding:6px 10px; border-radius:999px; border:1px solid rgba(255,255,255,.08); color:#cfe0ff}
+    .actions{display:flex; gap:8px; flex-wrap:wrap}
+    .btn{
+      padding:10px 12px; border-radius:12px; border:1px solid rgba(255,255,255,.1);
+      background:var(--panel); color:var(--fg); cursor:pointer; font-weight:700;
+    }
+    .btn:disabled{opacity:.5; cursor:not-allowed}
+    .btn.green{background:rgba(16,185,129,.15); border-color:rgba(16,185,129,.4)}
+    .btn.yellow{background:rgba(245,158,11,.12); border-color:rgba(245,158,11,.35)}
+    .btn.red{background:rgba(239,68,68,.12); border-color:rgba(239,68,68,.35)}
+    .note{width:100%; max-width:1000px; color:var(--muted); font-size:14px}
+
+    .board-wrap{
+      width:100%; max-width:1000px; background:var(--card);
+      border:1px dashed rgba(255,255,255,.15); border-radius:16px; position:relative; overflow:hidden;
+      aspect-ratio:16/9;  /* 보드 비율 */
+      box-shadow:0 20px 60px rgba(0,0,0,.35) inset, 0 10px 30px rgba(0,0,0,.25);
+    }
+    #board{
+      position:absolute; inset:0; cursor:crosshair;
+      background:
+        radial-gradient(1200px 700px at 10% 10%, rgba(125,211,252,.08), transparent 60%),
+        radial-gradient(900px 600px at 90% 40%, rgba(168,85,247,.08), transparent 60%),
+        radial-gradient(800px 500px at 40% 90%, rgba(34,197,94,.07), transparent 60%);
+    }
+    .sticker{
+      position:absolute; transform:translate(-50%,-50%) scale(1);
+      filter:drop-shadow(0 8px 16px rgba(0,0,0,.35)); user-select:none; pointer-events:none;
+      transition:transform .08s ease;
+    }
+    footer{opacity:.75; font-size:12px}
+    .name-input{padding:8px 10px; border-radius:10px; border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.06); color:var(--fg)}
+    .label{font-size:12px; color:var(--muted); margin-right:6px}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title">
+      <span style="font-size:28px">🏆 용재 칭찬 스티커 보드</span>
+      <span class="title-badge">오늘도 최고! ✨</span>
+    </div>
+    <div>
+      <span class="label">받는 사람</span>
+      <input id="receiver" class="name-input" value="용재" />
+    </div>
+  </header>
+
+  <section class="panel">
+    <div class="tools" id="palette">
+      <button class="sticker-btn" data-s="⭐">⭐</button>
+      <button class="sticker-btn" data-s="👍">👍</button>
+      <button class="sticker-btn" data-s="🌟">🌟</button>
+      <button class="sticker-btn" data-s="💯">💯</button>
+      <button class="sticker-btn" data-s="🥳">🥳</button>
+      <button class="sticker-btn" data-s="🐻">🐻</button>
+    </div>
+    <div class="counts" id="counts">
+      <span class="chip">총 0개</span>
+      <span class="chip">⭐ 0</span>
+      <span class="chip">👍 0</span>
+      <span class="chip">🌟 0</span>
+      <span class="chip">💯 0</span>
+      <span class="chip">🥳 0</span>
+      <span class="chip">🐻 0</span>
+    </div>
+    <div class="actions">
+      <button id="undo" class="btn yellow" disabled>↩ 되돌리기</button>
+      <button id="reset" class="btn red"   disabled>🗑 전체 초기화</button>
+      <button id="download" class="btn green">⬇ PNG 다운로드</button>
+    </div>
+  </section>
+
+  <div class="note">스티커를 하나 선택한 뒤, 아래 보드를 클릭하면 그 위치에 붙습니다. (자동 저장)</div>
+
+  <div class="board-wrap">
+    <div id="board" aria-label="sticker-board"></div>
+  </div>
+
+  <footer>© 칭찬은 큰 힘이 됩니다 😊</footer>
+
+  <script>
+    // --- 상태 --------------------------
+    const STORAGE_KEY = "praise-stickers-v1";
+    const board = document.getElementById('board');
+    const palette = document.getElementById('palette');
+    const countsEl = document.getElementById('counts');
+    const undoBtn = document.getElementById('undo');
+    const resetBtn = document.getElementById('reset');
+    const downloadBtn = document.getElementById('download');
+    const receiverInput = document.getElementById('receiver');
+
+    const stickers = []; // {emoji, x(0~1), y(0~1), size}
+    const perType = {"⭐":0,"👍":0,"🌟":0,"💯":0,"🥳":0,"🐻":0};
+    let current = "⭐";
+
+    // --- 팔레트 선택 -------------------
+    palette.querySelectorAll('.sticker-btn').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        current = btn.dataset.s;
+        palette.querySelectorAll('.sticker-btn').forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+      });
+    });
+    // 기본 선택
+    palette.querySelector('.sticker-btn').classList.add('active');
+
+    // --- 보드 클릭해 스티커 추가 -------
+    board.addEventListener('click', (e)=>{
+      const rect = board.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width;
+      const y = (e.clientY - rect.top) / rect.height;
+      addSticker(current, x, y);
+    });
+
+    function addSticker(emoji, x, y, size=48){
+      const el = document.createElement('div');
+      el.className = 'sticker';
+      el.textContent = emoji;
+      el.style.left = (x*100)+"%";
+      el.style.top  = (y*100)+"%";
+      el.style.fontSize = size+"px";
+      board.appendChild(el);
+
+      stickers.push({emoji, x, y, size});
+      perType[emoji] = (perType[emoji]||0)+1;
+      updateCounts();
+      setButtons();
+      save();
+      // 살짝 튀는 애니메이션
+      el.style.transform = "translate(-50%,-50%) scale(1.15)";
+      setTimeout(()=> el.style.transform="translate(-50%,-50%) scale(1)", 100);
+    }
+
+    // --- 카운트/버튼/저장 --------------
+    function updateCounts(){
+      const total = stickers.length;
+      const mapText = ["총 "+total+"개","⭐ "+perType["⭐"],"👍 "+perType["👍"],"🌟 "+perType["🌟"],"💯 "+perType["💯"],"🥳 "+perType["🥳"],"🐻 "+perType["🐻"]];
+      countsEl.innerHTML = mapText.map(t=>`<span class="chip">${t}</span>`).join("");
+    }
+    function setButtons(){
+      const has = stickers.length>0;
+      undoBtn.disabled = !has;
+      resetBtn.disabled = !has;
+    }
+    function save(){
+      const data = {receiver: receiverInput.value, stickers, perType};
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+    function load(){
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw) return;
+      try{
+        const {receiver, stickers:arr, perType:pt} = JSON.parse(raw);
+        if(receiver) receiverInput.value = receiver;
+        if(pt) Object.assign(perType, pt);
+        if(Array.isArray(arr)){
+          arr.forEach(s=> addSticker(s.emoji, s.x, s.y, s.size||48));
+        }
+      }catch(e){}
+    }
+    receiverInput.addEventListener('input', save);
+
+    // --- 되돌리기/초기화/다운로드 -------
+    undoBtn.addEventListener('click', ()=>{
+      if(!stickers.length) return;
+      const last = stickers.pop();
+      perType[last.emoji] = Math.max(0,(perType[last.emoji]||1)-1);
+      // 마지막 엘리먼트 제거
+      const lastEl = board.querySelector('.sticker:last-of-type');
+      if(lastEl) lastEl.remove();
+      updateCounts(); setButtons(); save();
+    });
+
+    resetBtn.addEventListener('click', ()=>{
+      if(!confirm("보드의 모든 스티커를 삭제할까요?")) return;
+      stickers.splice(0, stickers.length);
+      Object.keys(perType).forEach(k=> perType[k]=0);
+      board.querySelectorAll('.sticker').forEach(e=>e.remove());
+      updateCounts(); setButtons(); save();
+    });
+
+    downloadBtn.addEventListener('click', ()=>{
+      // 보드 크기 기준으로 캔버스 생성 후 이모지 그리기
+      const rect = board.getBoundingClientRect();
+      const scale = window.devicePixelRatio || 1;
+      const W = Math.round(rect.width * scale);
+      const H = Math.round(rect.height * scale);
+      const canvas = document.createElement('canvas');
+      canvas.width = W; canvas.height = H;
+      const ctx = canvas.getContext('2d');
+
+      // 배경 색/그라데이션 (보드와 유사)
+      const grad = ctx.createLinearGradient(0,0,W,H);
+      grad.addColorStop(0,"#111827"); grad.addColorStop(1,"#0b132b");
+      ctx.fillStyle = grad; ctx.fillRect(0,0,W,H);
+
+      // 제목/이름
+      ctx.fillStyle = "rgba(255,255,255,.9)";
+      ctx.font = `${40*scale}px "Noto Sans KR", system-ui`;
+      ctx.fillText(`${receiverInput.value} 칭찬 스티커 보드`, 40*scale, 70*scale);
+
+      // 스티커 그리기
+      stickers.forEach(s=>{
+        const x = s.x * W, y = s.y * H;
+        ctx.font = `${(s.size||48)*scale}px Apple Color Emoji, Segoe UI Emoji, Noto Color Emoji, sans-serif`;
+        ctx.fillText(s.emoji, x, y);
+      });
+
+      // 하단 워터마크
+      ctx.fillStyle = "rgba(255,255,255,.7)";
+      ctx.font = `${16*scale}px system-ui`;
+      const date = new Date().toLocaleString();
+      ctx.fillText(`Saved on ${date}`, 40*scale, H-30*scale);
+
+      // 다운로드
+      const a = document.createElement('a');
+      a.href = canvas.toDataURL("image/png");
+      a.download = `칭찬보드_${receiverInput.value}.png`;
+      a.click();
+    });
+
+    // --- 시작 --------------------------
+    load(); // 저장된 보드 복구
+    // 첫 로드시 addSticker가 저장/카운트를 이미 갱신하므로, 저장 내역이 없을 때만 초기 상태 세팅
+    if(!stickers.length){ updateCounts(); setButtons(); }
+  </script>
+</body>
+</html>
